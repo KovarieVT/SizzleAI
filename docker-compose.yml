@@ -1,0 +1,32 @@
+# Sizzle with HTTPS in front of it. Put DOMAIN and SIZZLE_SETUP_KEY in a file named .env next to this one,
+# then run: docker compose up -d --build
+services:
+  sizzle:
+    build: .
+    restart: unless-stopped
+    environment:
+      SIZZLE_TRUST_PROXY: "1"
+      SIZZLE_SETUP_KEY: ${SIZZLE_SETUP_KEY:?Put SIZZLE_SETUP_KEY in .env}
+    volumes:
+      - sizzle-data:/data
+
+  # Caddy answers on your domain, gets the HTTPS certificate by itself and passes visitors on to Sizzle.
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN:?Put DOMAIN in .env}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - sizzle
+
+volumes:
+  sizzle-data:
+  caddy-data:
+  caddy-config:

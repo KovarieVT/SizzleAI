@@ -1,0 +1,6 @@
+# Accounts, chats, keys and uploads live here. Never commit it.
+data/
+node_modules/
+shots/
+.env
+*.log

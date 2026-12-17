@@ -1,0 +1,7 @@
+{$DOMAIN} {
+	encode gzip
+	reverse_proxy sizzle:7878 {
+		# Replies are written to the page word by word, so nothing may hold them back.
+		flush_interval -1
+	}
+}
